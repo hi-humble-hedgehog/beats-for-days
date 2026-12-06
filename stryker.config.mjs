@@ -23,6 +23,7 @@ const config = {
     "!**/*.test.ts",
     "!**/*.d.ts",
     "!scripts/**/cli.ts",
+    "!scripts/seed/fixtures.ts",
   ],
 
   // Only re-test mutants in code/tests that changed since the last run.

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useAudioPlayer } from "@/components/audio/AudioPlayerContext";
 import { STORAGE_KEYS } from "@/lib/constants";
+import { formatBeatNumber } from "@/lib/grid/format";
 import styles from "./DebugPanel.module.css";
 
 function DebugDetails({
@@ -92,7 +93,9 @@ function DebugContent({
   const historyLength =
     typeof window !== "undefined" ? window.history.length : 0;
 
-  const currentBeatLabel = current ? `${current.name} (${current.id})` : "None";
+  const currentBeatLabel = current
+    ? `#${formatBeatNumber(current.id)} (${current.id})`
+    : "None";
 
   const historyList = playedHistory ?? [];
 

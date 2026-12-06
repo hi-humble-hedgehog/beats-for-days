@@ -98,7 +98,6 @@ export async function seedTrack(
 
   const payload: Record<string, unknown> = {
     id: track.id,
-    name: track.name,
     bpm: track.bpm,
     key: track.key,
     genre: track.genre,

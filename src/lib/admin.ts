@@ -5,7 +5,6 @@ import { deriveTrackLabel } from "./tracks";
 
 export interface AdminTrackRecord {
   id: string;
-  name: string;
   bpm: number;
   key: string;
   genre: string;
@@ -45,7 +44,6 @@ export interface AdminTrackTransitionsResult {
 }
 
 export const updateTrackSchema = z.object({
-  name: z.string().trim().min(1).optional(),
   index: z.number().int().positive().nullable().optional(),
   bpm: z.number().int().positive().optional(),
   key: z.string().trim().min(1).optional(),
@@ -66,7 +64,6 @@ export const createTrackSchema = z.object({
     .trim()
     .min(1)
     .regex(/^[a-z0-9-_]+$/i, "Invalid track ID format"),
-  name: z.string().trim().min(1),
   index: z.coerce.number().int().positive().optional(),
   bpm: z.coerce.number().int().positive(),
   key: z.string().trim().min(1),
@@ -81,10 +78,10 @@ export const createTrackSchema = z.object({
 export type CreateTrackInput = z.infer<typeof createTrackSchema>;
 
 const ADMIN_SELECT_COLUMNS =
-  'id, name, bpm, key, genre, lead_instrument, counter_instrument, duration_ms, loop_start_ms, loop_end_ms, loop_duration_ms, audio_path, is_active, "index", created_at, updated_at';
+  'id, bpm, key, genre, lead_instrument, counter_instrument, duration_ms, loop_start_ms, loop_end_ms, loop_duration_ms, audio_path, is_active, "index", created_at, updated_at';
 
 const ADMIN_FALLBACK_COLUMNS =
-  "id, name, bpm, key, genre, lead_instrument, counter_instrument, duration_ms, loop_start_ms, loop_end_ms, loop_duration_ms, audio_path, is_active, created_at";
+  "id, bpm, key, genre, lead_instrument, counter_instrument, duration_ms, loop_start_ms, loop_end_ms, loop_duration_ms, audio_path, is_active, created_at";
 
 /**
  * Resolves an audio storage path to either a local static route or Supabase public URL.
@@ -105,7 +102,7 @@ export function resolveAdminAudioUrl(
 
 /**
  * Loads all catalog tracks including disabled items for the admin dashboard.
- * Orders results primarily by sequential index, then alphabetically by name.
+ * Orders results primarily by sequential index, then by track id.
  */
 export async function fetchAdminTracks(
   client: SupabaseClient,
@@ -115,7 +112,7 @@ export async function fetchAdminTracks(
     .from("tracks")
     .select(ADMIN_SELECT_COLUMNS)
     .order("index", { ascending: true, nullsFirst: false })
-    .order("name");
+    .order("id");
 
   let data = result.data as AdminTrackRecord[] | null;
   let error = result.error;
@@ -127,7 +124,7 @@ export async function fetchAdminTracks(
     const fallback = await client
       .from("tracks")
       .select(ADMIN_FALLBACK_COLUMNS)
-      .order("name");
+      .order("id");
     data = fallback.data as AdminTrackRecord[] | null;
     error = fallback.error;
   }
@@ -156,9 +153,6 @@ export async function updateAdminTrack(
   if (patch.loop_start_ms !== undefined && patch.loop_end_ms !== undefined) {
     payload.loop_duration_ms = patch.loop_end_ms - patch.loop_start_ms;
   }
-  if (patch.index !== undefined && patch.index !== null && !patch.name) {
-    payload.name = String(patch.index).padStart(2, "0");
-  }
 
   const { data, error } = await client
     .from("tracks")
@@ -183,13 +177,8 @@ export async function createAdminTrack(
   track: CreateTrackInput & { audio_path: string; is_active?: boolean },
 ): Promise<AdminTrackRecord> {
   const loopDurationMs = track.loop_end_ms - track.loop_start_ms;
-  const name =
-    track.index !== undefined && (!track.name || /^\d+$/.test(track.name))
-      ? String(track.index).padStart(2, "0")
-      : track.name;
   const payload = {
     ...track,
-    name,
     loop_duration_ms: loopDurationMs,
     is_active: track.is_active ?? true,
     sections: [],
@@ -236,14 +225,13 @@ async function fetchTrackLabels(
   client: SupabaseClient,
 ): Promise<Map<string, string>> {
   const map = new Map<string, string>();
-  const primary = await client.from("tracks").select('id, name, "index"');
+  const primary = await client.from("tracks").select('id, "index"');
   let data: Array<{
     id: string;
-    name: string;
     index?: number | null;
   }> | null = primary.data;
   if (primary.error && primary.error.message.includes("index")) {
-    const fallback = await client.from("tracks").select("id, name");
+    const fallback = await client.from("tracks").select("id");
     data = fallback.data;
   }
   for (const track of data ?? []) {

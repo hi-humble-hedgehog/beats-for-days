@@ -35,7 +35,7 @@ describe("GET /api/admin/tracks", () => {
 
   it("returns track list in development", async () => {
     mockFetchAdminTracks.mockResolvedValueOnce([
-      { id: "track-1", name: "Track 1", is_active: true },
+      { id: "track-1", index: 1, is_active: true },
     ]);
     const { GET } = await import("./route");
     const response = await GET();
@@ -68,7 +68,7 @@ describe("POST /api/admin/tracks", () => {
   it("uploads audio and creates track record", async () => {
     mockCreateAdminTrack.mockResolvedValueOnce({
       id: "track-37",
-      name: "Track 37",
+      index: 37,
       audio_path: "tracks/track-37.m4a",
       is_active: true,
     });
@@ -79,7 +79,7 @@ describe("POST /api/admin/tracks", () => {
     });
     formData.append("audio", file);
     formData.append("id", "track-37");
-    formData.append("name", "Track 37");
+    formData.append("index", "37");
     formData.append("bpm", "90");
     formData.append("key", "C minor");
     formData.append("genre", "Boom Bap");

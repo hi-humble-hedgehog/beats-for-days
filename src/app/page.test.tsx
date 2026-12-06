@@ -20,7 +20,6 @@ vi.mock("next/navigation", () => ({
 
 const sampleBeat = {
   id: "0001",
-  name: "Soul Rhodes",
   audioUrl: "http://storage/1.m4a",
   durationMs: 60000,
   loopStartMs: 10000,
@@ -68,7 +67,7 @@ describe("Home page", () => {
   it("calls play when provided in context upon clicking Play", () => {
     const mockPlay = vi.fn();
     renderHome({
-      current: { ...sampleBeat, id: "0002", name: "Jazz Flute" },
+      current: { ...sampleBeat, id: "0002" },
       play: mockPlay,
     });
 
@@ -78,7 +77,7 @@ describe("Home page", () => {
   });
 
   it("resolves the next beat via beatsApi.getNextBeat when no beat is paused", async () => {
-    const nextBeat = { ...sampleBeat, id: "0003", name: "Soul Trumpet" };
+    const nextBeat = { ...sampleBeat, id: "0003" };
     vi.mocked(beatsApi.getNextBeat).mockResolvedValueOnce({
       beat: nextBeat,
       transition: null,

@@ -98,7 +98,7 @@ function Consumer() {
 
   return (
     <div>
-      <p>Current: {current?.name ?? "none"}</p>
+      <p>Current: {current?.id ?? "none"}</p>
       <p>Playing: {isPlaying ? "yes" : "no"}</p>
       <p>Phase: {phase ?? "idle"}</p>
       <p>Loading: {isLoading ? "yes" : "no"}</p>
@@ -143,7 +143,6 @@ describe("AudioPlayerProvider", () => {
         return Promise.resolve({
           beat: {
             id: "0002",
-            name: "Jazz Flute",
             audioUrl: "http://storage/2.m4a",
             durationMs: 60000,
             loopStartMs: 10000,
@@ -158,7 +157,6 @@ describe("AudioPlayerProvider", () => {
       return Promise.resolve({
         beat: {
           id: "0001",
-          name: "Soul Rhodes",
           audioUrl: "http://storage/1.m4a",
           durationMs: 60000,
           loopStartMs: 10000,
@@ -175,7 +173,6 @@ describe("AudioPlayerProvider", () => {
       if (id === "0002" || id === "02") {
         return Promise.resolve({
           id: "0002",
-          name: "Jazz Flute",
           audioUrl: "http://storage/2.m4a",
           durationMs: 60000,
           loopStartMs: 10000,
@@ -187,7 +184,6 @@ describe("AudioPlayerProvider", () => {
       if (id === "0001" || id === "01") {
         return Promise.resolve({
           id: "0001",
-          name: "Soul Rhodes",
           audioUrl: "http://storage/1.m4a",
           durationMs: 60000,
           loopStartMs: 10000,
@@ -207,7 +203,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
     expect(screen.getByText("Playing: no")).toBeInTheDocument();
     expect(screen.getByText("Phase: idle")).toBeInTheDocument();
 
@@ -221,7 +217,7 @@ describe("AudioPlayerProvider", () => {
     await act(async () => {
       screen.getByRole("button", { name: "Advance" }).click();
     });
-    expect(await screen.findByText(/Current: Jazz Flute/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0002/)).toBeInTheDocument();
     // skipToTrack loads the next beat once; useEngineSync must not re-load it when already playing
     expect(loadTrackSpy).toHaveBeenCalledTimes(1);
   });
@@ -233,7 +229,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
 
     // Start playback
     await act(async () => {
@@ -270,7 +266,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
 
     await act(async () => {
       screen.getByRole("button", { name: "Toggle Play" }).click();
@@ -307,7 +303,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
 
     await act(async () => {
       screen.getByRole("button", { name: "Toggle Play" }).click();
@@ -347,7 +343,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
     await act(async () => {
       screen.getByRole("button", { name: "Toggle Play" }).click();
     });
@@ -382,7 +378,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
 
     // Start playing (launches async loadTrack) then immediately pause before buffer resolves
     await act(async () => {
@@ -439,7 +435,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
 
     mockBeatsApi.getNextBeat.mockRejectedValueOnce(new Error("Advance failed"));
 
@@ -459,7 +455,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
 
     mockBeatsApi.getNextBeat.mockRejectedValueOnce("Internal Error");
 
@@ -484,7 +480,7 @@ describe("AudioPlayerProvider", () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.getByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(screen.getByText(/Current: 0001/)).toBeInTheDocument();
     mockBeatsApi.getNextBeat.mockClear();
 
     // Start playback at t = 0
@@ -521,7 +517,7 @@ describe("AudioPlayerProvider", () => {
     await act(async () => {
       vi.advanceTimersByTime(250);
     });
-    expect(screen.getByText(/Current: Jazz Flute/)).toBeInTheDocument();
+    expect(screen.getByText(/Current: 0002/)).toBeInTheDocument();
     expect(screen.getByText("Phase: playing")).toBeInTheDocument();
     vi.useRealTimers();
   });
@@ -538,7 +534,7 @@ describe("AudioPlayerProvider", () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.getByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(screen.getByText(/Current: 0001/)).toBeInTheDocument();
 
     // Start playback
     await act(async () => {
@@ -561,7 +557,7 @@ describe("AudioPlayerProvider", () => {
       document.dispatchEvent(new Event("visibilitychange"));
     });
 
-    expect(screen.getByText(/Current: Jazz Flute/)).toBeInTheDocument();
+    expect(screen.getByText(/Current: 0002/)).toBeInTheDocument();
     expect(screen.getByText("Phase: playing")).toBeInTheDocument();
     vi.useRealTimers();
   });
@@ -587,7 +583,7 @@ describe("AudioPlayerProvider", () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.getByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(screen.getByText(/Current: 0001/)).toBeInTheDocument();
     mockBeatsApi.getNextBeat.mockClear();
 
     // Start playback
@@ -638,7 +634,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
     expect(mockBeatsApi.getNextBeat).toHaveBeenCalledWith(
       expect.objectContaining({
         playedTrackIds: ["0099"],
@@ -649,7 +645,7 @@ describe("AudioPlayerProvider", () => {
       screen.getByRole("button", { name: "Advance" }).click();
     });
 
-    expect(await screen.findByText(/Current: Jazz Flute/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0002/)).toBeInTheDocument();
     expect(
       JSON.parse(
         window.localStorage.getItem(STORAGE_KEYS.PLAYED_TRACKS) ?? "[]",
@@ -666,7 +662,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
     expect(mockBeatsApi.getNextBeat).toHaveBeenCalledWith(
       expect.objectContaining({
         playedTrackIds: [],
@@ -692,7 +688,7 @@ describe("AudioPlayerProvider", () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.getByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(screen.getByText(/Current: 0001/)).toBeInTheDocument();
 
     await act(async () => {
       screen.getByRole("button", { name: "Toggle Play" }).click();
@@ -714,7 +710,7 @@ describe("AudioPlayerProvider", () => {
     });
 
     // Should update to Jazz Flute immediately without waiting for 200ms poll
-    expect(screen.getByText(/Current: Jazz Flute/)).toBeInTheDocument();
+    expect(screen.getByText(/Current: 0002/)).toBeInTheDocument();
     vi.useRealTimers();
   });
 
@@ -730,7 +726,7 @@ describe("AudioPlayerProvider", () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.getByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(screen.getByText(/Current: 0001/)).toBeInTheDocument();
 
     await act(async () => {
       screen.getByRole("button", { name: "Toggle Play" }).click();
@@ -770,7 +766,6 @@ describe("AudioPlayerProvider", () => {
     );
     const hydratedBeat: BeatView = {
       id: "0002",
-      name: "Jazz Flute",
       audioUrl: "http://storage/2.m4a",
       durationMs: 60000,
       loopStartMs: 10000,
@@ -798,7 +793,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Jazz Flute/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0002/)).toBeInTheDocument();
     expect(await screen.findByText("Loading: no")).toBeInTheDocument();
     expect(screen.getByText("History: 0099")).toBeInTheDocument();
     expect(
@@ -819,7 +814,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Jazz Flute/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0002/)).toBeInTheDocument();
     expect(mockBeatsApi.getBeat).toHaveBeenCalledWith("0002");
   });
 
@@ -830,12 +825,12 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
 
     await act(async () => {
       screen.getByRole("button", { name: "Advance" }).click();
     });
-    expect(await screen.findByText(/Current: Jazz Flute/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0002/)).toBeInTheDocument();
 
     // User navigates back in browser
     await act(async () => {
@@ -844,7 +839,7 @@ describe("AudioPlayerProvider", () => {
       );
     });
 
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
   });
 
   it("switches beat when pathname route changes to another beat", async () => {
@@ -854,7 +849,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
 
     mockPathname = "/beat/0002";
     rerender(
@@ -863,7 +858,7 @@ describe("AudioPlayerProvider", () => {
       </AudioPlayerProvider>,
     );
 
-    expect(await screen.findByText(/Current: Jazz Flute/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0002/)).toBeInTheDocument();
   });
 
   it("marks route as not found without falling back to getNextBeat when direct /beat/:slug does not exist", async () => {
@@ -891,7 +886,7 @@ describe("AudioPlayerProvider", () => {
         <Consumer />
       </AudioPlayerProvider>,
     );
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
     expect(screen.getByText("Muted: no")).toBeInTheDocument();
 
     await act(async () => {
@@ -916,7 +911,7 @@ describe("AudioPlayerProvider", () => {
         <Consumer />
       </AudioPlayerProvider>,
     );
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
 
     await act(async () => {
       screen.getByRole("button", { name: "Toggle Play" }).click();
@@ -926,7 +921,7 @@ describe("AudioPlayerProvider", () => {
       screen.getByRole("button", { name: "Previous" }).click();
     });
     expect(screen.getByText(/Position: 0/)).toBeInTheDocument();
-    expect(screen.getByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(screen.getByText(/Current: 0001/)).toBeInTheDocument();
   });
 
   it("loads the prior track on Previous within 3 seconds and keeps history intact if fetch fails", async () => {
@@ -940,7 +935,7 @@ describe("AudioPlayerProvider", () => {
         <Consumer />
       </AudioPlayerProvider>,
     );
-    expect(await screen.findByText(/Current: Jazz Flute/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0002/)).toBeInTheDocument();
 
     // First test a failed getBeat: playedHistory must NOT be lost
     mockBeatsApi.getBeat.mockRejectedValueOnce(new Error("Previous failed"));
@@ -964,7 +959,7 @@ describe("AudioPlayerProvider", () => {
     await act(async () => {
       screen.getByRole("button", { name: "Previous" }).click();
     });
-    expect(await screen.findByText(/Current: Soul Rhodes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Current: 0001/)).toBeInTheDocument();
     expect(replaceStateSpy).toHaveBeenCalledWith(
       { beatId: "0001" },
       "",
@@ -990,7 +985,6 @@ describe("AudioPlayerProvider", () => {
     const beatsById: Record<string, BeatView> = {
       "0001": {
         id: "0001",
-        name: "Beat 1",
         audioUrl: "http://storage/1.m4a",
         durationMs: 60000,
         loopStartMs: 10000,
@@ -1000,7 +994,6 @@ describe("AudioPlayerProvider", () => {
       },
       "0002": {
         id: "0002",
-        name: "Beat 2",
         audioUrl: "http://storage/2.m4a",
         durationMs: 60000,
         loopStartMs: 10000,
@@ -1010,7 +1003,6 @@ describe("AudioPlayerProvider", () => {
       },
       "0003": {
         id: "0003",
-        name: "Beat 3",
         audioUrl: "http://storage/3.m4a",
         durationMs: 60000,
         loopStartMs: 10000,
@@ -1020,7 +1012,6 @@ describe("AudioPlayerProvider", () => {
       },
       "0004": {
         id: "0004",
-        name: "Beat 4",
         audioUrl: "http://storage/4.m4a",
         durationMs: 60000,
         loopStartMs: 10000,
@@ -1030,7 +1021,6 @@ describe("AudioPlayerProvider", () => {
       },
       "0005": {
         id: "0005",
-        name: "Beat 5",
         audioUrl: "http://storage/5.m4a",
         durationMs: 60000,
         loopStartMs: 10000,
@@ -1040,7 +1030,6 @@ describe("AudioPlayerProvider", () => {
       },
       "0006": {
         id: "0006",
-        name: "Beat 6",
         audioUrl: "http://storage/6.m4a",
         durationMs: 60000,
         loopStartMs: 10000,
@@ -1075,7 +1064,7 @@ describe("AudioPlayerProvider", () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.getByText("Current: Beat 5")).toBeInTheDocument();
+    expect(screen.getByText("Current: 0005")).toBeInTheDocument();
 
     // Start playing on Beat 5
     await act(async () => {
@@ -1087,19 +1076,19 @@ describe("AudioPlayerProvider", () => {
     await act(async () => {
       screen.getByRole("button", { name: "Previous" }).click();
     });
-    expect(screen.getByText("Current: Beat 4")).toBeInTheDocument();
+    expect(screen.getByText("Current: 0004")).toBeInTheDocument();
 
     // 2. Previous -> Beat 3
     await act(async () => {
       screen.getByRole("button", { name: "Previous" }).click();
     });
-    expect(screen.getByText("Current: Beat 3")).toBeInTheDocument();
+    expect(screen.getByText("Current: 0003")).toBeInTheDocument();
 
     // 3. Next (skip) from Beat 3 -> deterministically loads Beat 4 without calling getNextBeat
     await act(async () => {
       screen.getByRole("button", { name: "Advance" }).click();
     });
-    expect(screen.getByText("Current: Beat 4")).toBeInTheDocument();
+    expect(screen.getByText("Current: 0004")).toBeInTheDocument();
     expect(mockBeatsApi.getNextBeat).not.toHaveBeenCalled();
 
     // 4. Let Beat 4 ride -> autoAdvance arms transition4To5 into Beat 5 without calling getNextBeat
@@ -1117,7 +1106,7 @@ describe("AudioPlayerProvider", () => {
       vi.advanceTimersByTime(250);
       await Promise.resolve();
     });
-    expect(screen.getByText("Current: Beat 5")).toBeInTheDocument();
+    expect(screen.getByText("Current: 0005")).toBeInTheDocument();
     expect(
       JSON.parse(
         window.localStorage.getItem(STORAGE_KEYS.PLAYED_TRACKS) ?? "[]",
@@ -1133,7 +1122,7 @@ describe("AudioPlayerProvider", () => {
       playedTrackIds: ["0001", "0002", "0003", "0004", "0005"],
       mode: "skip",
     });
-    expect(screen.getByText("Current: Beat 6")).toBeInTheDocument();
+    expect(screen.getByText("Current: 0006")).toBeInTheDocument();
     expect(
       JSON.parse(
         window.localStorage.getItem(STORAGE_KEYS.PLAYED_TRACKS) ?? "[]",
@@ -1147,7 +1136,7 @@ describe("AudioPlayerProvider", () => {
         new PopStateEvent("popstate", { state: { beatId: "0004" } }),
       );
     });
-    expect(screen.getByText("Current: Beat 4")).toBeInTheDocument();
+    expect(screen.getByText("Current: 0004")).toBeInTheDocument();
     expect(
       JSON.parse(
         window.localStorage.getItem(STORAGE_KEYS.PLAYED_TRACKS) ?? "[]",
@@ -1157,17 +1146,17 @@ describe("AudioPlayerProvider", () => {
     await act(async () => {
       screen.getByRole("button", { name: "Previous" }).click();
     });
-    expect(screen.getByText("Current: Beat 3")).toBeInTheDocument();
+    expect(screen.getByText("Current: 0003")).toBeInTheDocument();
 
     await act(async () => {
       screen.getByRole("button", { name: "Advance" }).click();
     });
-    expect(screen.getByText("Current: Beat 4")).toBeInTheDocument();
+    expect(screen.getByText("Current: 0004")).toBeInTheDocument();
 
     await act(async () => {
       screen.getByRole("button", { name: "Advance" }).click();
     });
-    expect(screen.getByText("Current: Beat 5")).toBeInTheDocument();
+    expect(screen.getByText("Current: 0005")).toBeInTheDocument();
     expect(mockBeatsApi.getNextBeat).not.toHaveBeenCalled();
 
     vi.useRealTimers();

@@ -18,7 +18,6 @@ vi.mock("@/lib/api", () => ({
 
 const sampleBeat: BeatView = {
   id: "track-04",
-  name: "Smoky Flute",
   audioUrl: "/audio/4.m4a",
   durationMs: 60000,
   loopStartMs: 0,

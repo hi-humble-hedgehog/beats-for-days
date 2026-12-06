@@ -11,14 +11,14 @@ describe("AdminUploadForm", () => {
     render(<AdminUploadForm onTrackCreated={vi.fn()} />);
 
     expect(screen.getByLabelText("Audio File (.m4a)")).toBeDefined();
+    expect(screen.getByLabelText("Track # (Index)")).toBeDefined();
     expect(screen.getByLabelText("Track ID")).toBeDefined();
-    expect(screen.getByLabelText("Track Name")).toBeDefined();
     expect(screen.getByLabelText("BPM")).toBeDefined();
   });
 
   it("submits form data to /api/admin/tracks", async () => {
     const handleCreated = vi.fn();
-    const mockTrack = { id: "track-37", name: "New Beat", is_active: true };
+    const mockTrack = { id: "track-37", index: 37, is_active: true };
 
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
@@ -32,9 +32,6 @@ describe("AdminUploadForm", () => {
     });
     const fileInput = screen.getByLabelText("Audio File (.m4a)");
     fireEvent.change(fileInput, { target: { files: [file] } });
-
-    const nameInput = screen.getByLabelText("Track Name");
-    fireEvent.change(nameInput, { target: { value: "New Beat" } });
 
     const submitBtn = screen.getByRole("button", {
       name: "Upload & Register Beat",

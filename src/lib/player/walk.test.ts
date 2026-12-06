@@ -12,7 +12,6 @@ const defaultTiming = {
 
 const trackA: BeatView = {
   id: "track-a",
-  name: "Track A",
   audioUrl: "/audio/a.m4a",
   durationMs: 60000,
   loopStartMs: 0,
@@ -30,7 +29,6 @@ const trackA: BeatView = {
 
 const trackB: BeatView = {
   id: "track-b",
-  name: "Track B",
   audioUrl: "/audio/b.m4a",
   durationMs: 60000,
   loopStartMs: 0,
@@ -48,7 +46,6 @@ const trackB: BeatView = {
 
 const trackC: BeatView = {
   id: "track-c",
-  name: "Track C",
   audioUrl: "/audio/c.m4a",
   durationMs: 60000,
   loopStartMs: 0,
@@ -59,7 +56,6 @@ const trackC: BeatView = {
 
 const launchTracks: BeatView[] = catalog.tracks.map((t) => ({
   id: t.id,
-  name: t.name,
   audioUrl: `/audio/tracks/${t.fileName}`,
   durationMs: t.durationMs,
   loopStartMs: t.loopStartMs,

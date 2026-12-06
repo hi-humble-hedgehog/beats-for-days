@@ -30,7 +30,6 @@ describe("selectNextGraphTrack", () => {
 
   const trackA: BeatView = {
     id: "0001",
-    name: "Beat One",
     audioUrl: "http://storage/1.m4a",
     durationMs: 60000,
     loopStartMs: 10000,
@@ -54,7 +53,6 @@ describe("selectNextGraphTrack", () => {
 
   const trackB: BeatView = {
     id: "0002",
-    name: "Beat Two",
     audioUrl: "http://storage/2.m4a",
     durationMs: 60000,
     loopStartMs: 10000,
@@ -65,7 +63,6 @@ describe("selectNextGraphTrack", () => {
 
   const trackC: BeatView = {
     id: "0003",
-    name: "Beat Three",
     audioUrl: "http://storage/3.m4a",
     durationMs: 60000,
     loopStartMs: 10000,
@@ -76,7 +73,6 @@ describe("selectNextGraphTrack", () => {
 
   const trackD: BeatView = {
     id: "0004",
-    name: "Beat Four",
     audioUrl: "http://storage/4.m4a",
     durationMs: 60000,
     loopStartMs: 10000,
@@ -87,7 +83,6 @@ describe("selectNextGraphTrack", () => {
 
   const trackE: BeatView = {
     id: "0005",
-    name: "Beat Five",
     audioUrl: "http://storage/5.m4a",
     durationMs: 60000,
     loopStartMs: 10000,
@@ -355,7 +350,6 @@ describe("resolveNextBeat", () => {
 
   const trackA: BeatView = {
     id: "0001",
-    name: "Beat One",
     audioUrl: "http://storage/1.m4a",
     durationMs: 60000,
     loopStartMs: 10000,
@@ -379,7 +373,6 @@ describe("resolveNextBeat", () => {
 
   const trackB: BeatView = {
     id: "0002",
-    name: "Beat Two",
     audioUrl: "http://storage/2.m4a",
     durationMs: 60000,
     loopStartMs: 10000,
@@ -390,7 +383,6 @@ describe("resolveNextBeat", () => {
 
   const trackC: BeatView = {
     id: "0003",
-    name: "Beat Three",
     audioUrl: "http://storage/3.m4a",
     durationMs: 60000,
     loopStartMs: 10000,
@@ -595,7 +587,6 @@ describe("resolveNextBeat", () => {
     const trackD: BeatView = {
       ...trackC,
       id: "0004",
-      name: "Beat Four",
     };
     const trackCWithRunway: BeatView = {
       ...trackC,
@@ -625,12 +616,10 @@ describe("resolveNextBeat", () => {
     const trackD: BeatView = {
       ...trackC,
       id: "0004",
-      name: "Beat Four",
     };
     const trackEWithRunway: BeatView = {
       ...trackC,
       id: "0005",
-      name: "Beat Five",
       transitions: [
         {
           id: "t-5-4",
@@ -658,7 +647,6 @@ describe("resolveNextBeat", () => {
     const trackD: BeatView = {
       ...trackC,
       id: "0004",
-      name: "Beat Four",
     };
     const result = resolveNextBeat({
       currentTrackId: "0001",

@@ -6,7 +6,6 @@ import type { BeatView, TransitionTiming } from "./types/beat";
 
 export interface TrackRow {
   id: string;
-  name: string;
   bpm: number;
   duration_ms: number;
   loop_start_ms: number;
@@ -28,19 +27,19 @@ export type { BeatView, TransitionTiming };
 
 /**
  * Resolves the 2-digit label for a track (`01`, `02`, ..., `10`, etc.).
- * Prioritizes sequential index, then numeric track ID/name, with zero-padding.
+ * Prioritizes sequential index, then numeric track ID, with zero-padding.
  */
 export function deriveTrackLabel(
-  track: Pick<TrackRow, "id" | "name"> & { index?: number | null },
+  track: Pick<TrackRow, "id"> & { index?: number | null },
 ): string {
   if (track.index !== undefined && track.index !== null && track.index > 0) {
     return String(track.index).padStart(2, "0");
   }
-  const match = /^track-(\d+)$/i.exec(track.id) ?? /^(\d+)$/.exec(track.name);
+  const match = /^track-(\d+)$/i.exec(track.id) ?? /^(\d+)$/.exec(track.id);
   if (match && match[1]) {
     return String(Number(match[1])).padStart(2, "0");
   }
-  return track.name;
+  return track.id;
 }
 
 /**
@@ -75,7 +74,6 @@ export function buildBeatViews(
 
       return {
         id: track.id,
-        name: label,
         index:
           track.index ??
           (Number.isInteger(Number(label)) ? Number(label) : undefined),
@@ -90,9 +88,9 @@ export function buildBeatViews(
 }
 
 const TRACK_COLUMNS =
-  'id, name, bpm, duration_ms, loop_start_ms, loop_end_ms, audio_path, is_active, "index"';
+  'id, bpm, duration_ms, loop_start_ms, loop_end_ms, audio_path, is_active, "index"';
 const TRACK_COLUMNS_LEGACY =
-  "id, name, bpm, duration_ms, loop_start_ms, loop_end_ms, audio_path, is_active";
+  "id, bpm, duration_ms, loop_start_ms, loop_end_ms, audio_path, is_active";
 const TRANSITION_COLUMNS = "id, from_track_id, to_track_id, audio_path, timing";
 
 /** Picks local static files or Supabase Storage CDN URLs for audio paths. */
@@ -111,7 +109,7 @@ function createAudioUrlResolver(
 }
 
 /**
- * Loads all beats and transitions from Supabase ordered by index and name.
+ * Loads all beats and transitions from Supabase ordered by index and id.
  * Serves audio from local static files or the Supabase Storage CDN based on configuration.
  */
 export async function fetchBeatViews(
@@ -122,13 +120,13 @@ export async function fetchBeatViews(
     .from("tracks")
     .select(TRACK_COLUMNS)
     .order("index", { ascending: true, nullsFirst: false })
-    .order("name");
+    .order("id");
 
   if (tracksResult.error && tracksResult.error.message.includes("index")) {
     tracksResult = (await client
       .from("tracks")
       .select(TRACK_COLUMNS_LEGACY)
-      .order("name")) as unknown as typeof tracksResult;
+      .order("id")) as unknown as typeof tracksResult;
   }
 
   const transitionsResult = await client
@@ -165,7 +163,7 @@ function buildTrackOrFilter(id: string): {
     const padded = String(num).padStart(2, "0");
     candidates.push(padded, `track-${padded}`, `track-${num}`);
   }
-  const baseFilter = candidates.map((c) => `id.eq.${c},name.eq.${c}`).join(",");
+  const baseFilter = candidates.map((c) => `id.eq.${c}`).join(",");
   const orFilter = isPositiveNum ? `${baseFilter},index.eq.${num}` : baseFilter;
   return { candidates, orFilter };
 }
@@ -182,9 +180,7 @@ async function querySingleTrack(
     .maybeSingle();
 
   if (result.error && result.error.message.includes("index")) {
-    const legacyFilter = candidates
-      .map((c) => `id.eq.${c},name.eq.${c}`)
-      .join(",");
+    const legacyFilter = candidates.map((c) => `id.eq.${c}`).join(",");
     result = (await client
       .from("tracks")
       .select(TRACK_COLUMNS_LEGACY)

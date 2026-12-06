@@ -1,6 +1,5 @@
 export interface SeedTrack {
   id: string;
-  name: string;
   bpm: number;
   key: string;
   genre: string;
@@ -32,7 +31,6 @@ export interface SeedTransition {
 export const SEED_TRACKS: SeedTrack[] = [
   {
     id: "track-a",
-    name: "Soul Rhodes & Piano",
     bpm: 86,
     key: "G minor",
     genre: "Soul",
@@ -46,7 +44,6 @@ export const SEED_TRACKS: SeedTrack[] = [
   },
   {
     id: "track-b",
-    name: "Jazz Flute & Vibraphone",
     bpm: 86,
     key: "C Dorian",
     genre: "Jazz",
@@ -60,7 +57,6 @@ export const SEED_TRACKS: SeedTrack[] = [
   },
   {
     id: "track-c",
-    name: "Soul Trumpet & Saxophone",
     bpm: 94,
     key: "G minor",
     genre: "Soul",

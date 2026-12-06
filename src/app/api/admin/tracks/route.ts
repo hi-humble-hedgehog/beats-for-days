@@ -54,7 +54,6 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const rawData = {
       id: formData.get("id"),
-      name: formData.get("name"),
       index: formData.get("index") || undefined,
       bpm: formData.get("bpm"),
       key: formData.get("key"),

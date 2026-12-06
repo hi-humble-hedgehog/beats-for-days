@@ -6,7 +6,6 @@ import { useTrackAudition } from "./useTrackAudition";
 describe("useTrackAudition", () => {
   const sampleTrack: AdminTrackRecord = {
     id: "track-01",
-    name: "01",
     index: 1,
     bpm: 90,
     key: "C minor",

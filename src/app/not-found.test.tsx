@@ -60,7 +60,6 @@ describe("NotFound page", () => {
           value={{
             current: {
               id: "0002",
-              name: "Jazz Flute",
               audioUrl: "/audio/2.m4a",
               durationMs: 60000,
               loopStartMs: 0,
@@ -102,7 +101,6 @@ describe("NotFound page", () => {
   it("fetches next beat and navigates when clicking Play without a paused beat", async () => {
     const nextBeat = {
       id: "0003",
-      name: "Soul Trumpet",
       audioUrl: "/audio/3.m4a",
       durationMs: 60000,
       loopStartMs: 0,

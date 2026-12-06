@@ -322,7 +322,6 @@ describe("createLoopingTrackNodes and scheduleBridgeSpliceNodes", () => {
 
   const nextBeat: BeatView = {
     id: "track-b",
-    name: "Jazz Flute",
     audioUrl: "/audio/tracks/b.m4a",
     durationMs: 65000,
     loopStartMs: 15000,

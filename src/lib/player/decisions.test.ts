@@ -16,7 +16,6 @@ import {
 
 const sampleBeat: BeatView = {
   id: "0002",
-  name: "Jazz Flute",
   audioUrl: "/audio/2.m4a",
   durationMs: 60000,
   loopStartMs: 10000,
@@ -299,7 +298,6 @@ describe("resolveStartBeat", () => {
     const nextBeat: BeatView = {
       ...sampleBeat,
       id: "0003",
-      name: "Soul Trumpet",
     };
     const fetchNextBeat = vi.fn().mockResolvedValue({ beat: nextBeat });
     const commitBeat = vi.fn();

@@ -15,7 +15,6 @@ import type { ArmedTransitionState } from "./types";
 describe("computeEngineSnapshot", () => {
   const sampleBeat: BeatView = {
     id: "beat-1",
-    name: "Sample Beat",
     audioUrl: "/audio/sample.m4a",
     durationMs: 60000,
     loopStartMs: 10000,

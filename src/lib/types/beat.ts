@@ -14,7 +14,6 @@ export interface TransitionView {
 
 export interface BeatView {
   id: string;
-  name: string;
   audioUrl: string;
   durationMs: number;
   loopStartMs: number;

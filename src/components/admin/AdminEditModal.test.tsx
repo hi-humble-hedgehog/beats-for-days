@@ -5,7 +5,6 @@ import type { AdminTrackRecord } from "@/lib/admin";
 
 const sampleTrack: AdminTrackRecord = {
   id: "track-1",
-  name: "01",
   index: 1,
   bpm: 88,
   key: "C minor",
@@ -52,7 +51,6 @@ describe("AdminEditModal", () => {
       "track-1",
       expect.objectContaining({
         index: 5,
-        name: "05",
       }),
     );
   });

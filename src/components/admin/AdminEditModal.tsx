@@ -157,8 +157,8 @@ function EditTimingInputs({
 function AdminEditForm({ track, onClose, onSave }: AdminEditFormProps) {
   const initialIndex =
     track.index ??
-    (Number(/^\d+$/.exec(track.name)?.[0]) ||
-      Number(/^track-(\d+)$/i.exec(track.id)?.[1]) ||
+    (Number(/^track-(\d+)$/i.exec(track.id)?.[1]) ||
+      Number(/^(\d+)$/.exec(track.id)?.[1]) ||
       1);
 
   const [index, setIndex] = useState(initialIndex);
@@ -173,10 +173,8 @@ function AdminEditForm({ track, onClose, onSave }: AdminEditFormProps) {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const paddedLabel = String(index).padStart(2, "0");
       await onSave(track.id, {
         index,
-        name: paddedLabel,
         bpm: Number(bpm),
         key: keySig,
         genre,
