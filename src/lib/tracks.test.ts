@@ -166,7 +166,16 @@ describe("deriveTrackLabel", () => {
     expect(deriveTrackLabel({ id: "track-01", index: 1 })).toBe("01");
     expect(deriveTrackLabel({ id: "track-09", index: 9 })).toBe("09");
     expect(deriveTrackLabel({ id: "track-12", index: 12 })).toBe("12");
+    expect(deriveTrackLabel({ id: "track-09", index: 1 })).toBe("01");
+    expect(deriveTrackLabel({ id: "track-03", index: 0 })).toBe("03");
+    expect(deriveTrackLabel({ id: "track-03", index: -1 })).toBe("03");
     expect(deriveTrackLabel({ id: "track-03" })).toBe("03");
+    expect(deriveTrackLabel({ id: "01" })).toBe("01");
+    expect(deriveTrackLabel({ id: "12" })).toBe("12");
+    expect(deriveTrackLabel({ id: "foo-track-03" })).toBe("foo-track-03");
+    expect(deriveTrackLabel({ id: "track-03-alt" })).toBe("track-03-alt");
+    expect(deriveTrackLabel({ id: "abc12" })).toBe("abc12");
+    expect(deriveTrackLabel({ id: "12abc" })).toBe("12abc");
   });
 });
 
@@ -180,7 +189,7 @@ describe("fetchBeatViews", () => {
 
   const createMockClient = () => {
     const tablesQueried: string[] = [];
-    const ordersRequested: string[] = [];
+    const ordersRequested: Array<{ col: string; opts?: unknown }> = [];
     return {
       tablesQueried,
       ordersRequested,
@@ -202,8 +211,10 @@ describe("fetchBeatViews", () => {
             error: null,
           };
           const query = {
-            order: (col: string) => {
-              ordersRequested.push(col);
+            order: (col: string, opts?: unknown) => {
+              ordersRequested.push(
+                opts === undefined ? { col } : { col, opts },
+              );
               return query;
             },
             then: (
@@ -246,7 +257,10 @@ describe("fetchBeatViews", () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const views = await fetchBeatViews(mockClient as any, false);
     expect(mockClient.tablesQueried).toEqual(["tracks", "transitions"]);
-    expect(mockClient.ordersRequested).toEqual(["index", "id"]);
+    expect(mockClient.ordersRequested).toEqual([
+      { col: "index", opts: { ascending: true, nullsFirst: false } },
+      { col: "id" },
+    ]);
     expect(views).toEqual([
       {
         id: "track-1",
@@ -365,10 +379,75 @@ describe("fetchBeatViews", () => {
     expect(views[0]?.audioUrl).toBe("/audio/tracks/1.m4a");
   });
 
-  it("throws error when tracks fetch fails", async () => {
+  it("falls back to legacy track columns when index column is missing", async () => {
+    const selectedColumns: string[] = [];
+    const fallbackOrders: string[] = [];
+    let tracksCall = 0;
+
     const mockClient = {
       from: (table: string) => {
         if (table === "tracks") {
+          tracksCall += 1;
+          const callNum = tracksCall;
+          return {
+            select: (columns: string) => {
+              selectedColumns.push(columns);
+              if (callNum === 1) {
+                return createChainedOrderQuery({
+                  data: null,
+                  error: { message: 'column "index" does not exist' },
+                });
+              }
+              const query = {
+                order: (col: string) => {
+                  fallbackOrders.push(col);
+                  return query;
+                },
+                then: (
+                  resolve: (v: unknown) => unknown,
+                  reject?: (e: unknown) => unknown,
+                ) =>
+                  Promise.resolve({
+                    data: [
+                      {
+                        id: "track-02",
+                        bpm: 90,
+                        duration_ms: 40000,
+                        loop_start_ms: 5000,
+                        loop_end_ms: 35000,
+                        audio_path: "tracks/2.m4a",
+                      },
+                    ],
+                    error: null,
+                  }).then(resolve, reject),
+              };
+              return query;
+            },
+          };
+        }
+        return {
+          select: () => Promise.resolve({ data: [], error: null }),
+        };
+      },
+    };
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const views = await fetchBeatViews(mockClient as any, true);
+    expect(selectedColumns).toEqual([
+      'id, bpm, duration_ms, loop_start_ms, loop_end_ms, audio_path, is_active, "index"',
+      "id, bpm, duration_ms, loop_start_ms, loop_end_ms, audio_path, is_active",
+    ]);
+    expect(fallbackOrders).toEqual(["id"]);
+    expect(views).toHaveLength(1);
+    expect(views[0]?.id).toBe("track-02");
+  });
+
+  it("throws error when tracks fetch fails", async () => {
+    let tracksCalls = 0;
+    const mockClient = {
+      from: (table: string) => {
+        if (table === "tracks") {
+          tracksCalls += 1;
           return {
             select: () =>
               createChainedOrderQuery({
@@ -392,6 +471,7 @@ describe("fetchBeatViews", () => {
     await expect(fetchBeatViews(mockClient as any)).rejects.toThrow(
       "Failed to fetch tracks: Tracks DB failure",
     );
+    expect(tracksCalls).toBe(1);
   });
 
   it("throws error when transitions fetch fails", async () => {
@@ -475,10 +555,80 @@ describe("fetchBeatViewById", () => {
       { data: [transitionRow], error: null },
     );
     await fetchBeatViewById("0001", client, true);
-    expect(calls[0]?.[0]).toBe("tracks");
-    expect(calls[0]?.[2]).toBe("or");
-    expect(calls[1]?.[0]).toBe("transitions");
-    expect(calls[1]?.[2]).toBe("or");
+    expect(calls[0]).toEqual([
+      "tracks",
+      'id, bpm, duration_ms, loop_start_ms, loop_end_ms, audio_path, is_active, "index"',
+      "or",
+      "id.eq.0001,id.eq.01,id.eq.track-01,id.eq.track-1,index.eq.1",
+    ]);
+    expect(calls[1]).toEqual([
+      "transitions",
+      "id, from_track_id, to_track_id, audio_path, timing",
+      "or",
+      "from_track_id.eq.0001,from_track_id.eq.0001",
+    ]);
+
+    const shortId = makeClient(
+      { data: trackRow, error: null },
+      { data: [transitionRow], error: null },
+    );
+    await fetchBeatViewById("01", shortId.client, true);
+    expect(shortId.calls[1]?.[3]).toBe(
+      "from_track_id.eq.0001,from_track_id.eq.01",
+    );
+
+    for (const nonPositiveId of ["0", "-1", "track-a"]) {
+      const check = makeClient(
+        { data: null, error: null },
+        { data: [], error: null },
+      );
+      await fetchBeatViewById(nonPositiveId, check.client, true);
+      expect(check.calls[0]?.[3]).toBe(`id.eq.${nonPositiveId}`);
+    }
+  });
+
+  it("falls back to legacy track filter when index column is missing", async () => {
+    const calls: unknown[][] = [];
+    let trackQueries = 0;
+    const client = {
+      from: (table: string) => ({
+        select: (columns: string) => ({
+          or: (filter: string) => {
+            calls.push([table, columns, "or", filter]);
+            if (table === "tracks") {
+              trackQueries += 1;
+              if (trackQueries === 1) {
+                return {
+                  maybeSingle: () =>
+                    Promise.resolve({
+                      data: null,
+                      error: { message: 'column "index" does not exist' },
+                    }),
+                };
+              }
+              return {
+                maybeSingle: () =>
+                  Promise.resolve({ data: trackRow, error: null }),
+              };
+            }
+            return Promise.resolve({ data: [transitionRow], error: null });
+          },
+        }),
+      }),
+    };
+
+    const beat = await fetchBeatViewById(
+      "0001",
+      client as unknown as SupabaseClient,
+      true,
+    );
+    expect(calls[1]).toEqual([
+      "tracks",
+      "id, bpm, duration_ms, loop_start_ms, loop_end_ms, audio_path, is_active",
+      "or",
+      "id.eq.0001,id.eq.01,id.eq.track-01,id.eq.track-1",
+    ]);
+    expect(beat?.id).toBe("0001");
   });
 
   it("returns the beat with its outgoing transitions", async () => {
@@ -524,13 +674,14 @@ describe("fetchBeatViewById", () => {
   });
 
   it("throws when the track query fails", async () => {
-    const { client } = makeClient(
+    const { client, calls } = makeClient(
       { data: null, error: { message: "boom" } },
       { data: [], error: null },
     );
     await expect(fetchBeatViewById("0001", client, true)).rejects.toThrow(
       "Failed to fetch track: boom",
     );
+    expect(calls).toHaveLength(1);
   });
 
   it("throws when the transition query fails", async () => {

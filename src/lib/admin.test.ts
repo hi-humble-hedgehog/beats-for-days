@@ -13,20 +13,28 @@ import {
 describe("admin lib", () => {
   describe("schemas", () => {
     it("validates createTrackSchema correctly", () => {
-      const valid = createTrackSchema.safeParse({
-        id: "track-01",
+      const parsed = createTrackSchema.parse({
+        id: "  track-01  ",
         index: 1,
         bpm: 90,
-        key: "C minor",
-        genre: "Boom Bap",
+        key: "  C minor  ",
+        genre: "  Jazz  ",
+        lead_instrument: "  Flute  ",
+        counter_instrument: "  Vibes  ",
         duration_ms: 60000,
         loop_start_ms: 1000,
         loop_end_ms: 50000,
       });
-      expect(valid.success).toBe(true);
+      expect(parsed).toMatchObject({
+        id: "track-01",
+        key: "C minor",
+        genre: "Jazz",
+        lead_instrument: "Flute",
+        counter_instrument: "Vibes",
+      });
 
       const invalidId = createTrackSchema.safeParse({
-        id: "invalid id with spaces!",
+        id: "!track-01",
         bpm: 90,
         key: "C minor",
         genre: "Boom Bap",
@@ -35,15 +43,34 @@ describe("admin lib", () => {
         loop_end_ms: 50000,
       });
       expect(invalidId.success).toBe(false);
+      if (!invalidId.success) {
+        expect(invalidId.error.issues[0]?.message).toBe(
+          "Invalid track ID format",
+        );
+      }
     });
 
     it("validates updateTrackSchema correctly", () => {
-      const valid = updateTrackSchema.safeParse({
+      const parsed = updateTrackSchema.parse({
         bpm: 95,
         is_active: false,
         index: 2,
+        key: "  D minor  ",
+        genre: "  Boom Bap  ",
+        lead_instrument: "  Rhodes  ",
+        counter_instrument: "  Bass  ",
+        loop_start_ms: 500,
       });
-      expect(valid.success).toBe(true);
+      expect(parsed).toEqual({
+        bpm: 95,
+        is_active: false,
+        index: 2,
+        key: "D minor",
+        genre: "Boom Bap",
+        lead_instrument: "Rhodes",
+        counter_instrument: "Bass",
+        loop_start_ms: 500,
+      });
     });
   });
 
@@ -55,44 +82,70 @@ describe("admin lib", () => {
     });
 
     it("returns local audio url prefixed with /audio/ if not already starting with /", () => {
-      const client = {} as never;
-      expect(resolveAdminAudioUrl(client, "tracks/01.m4a", true)).toBe(
-        "/audio/tracks/01.m4a",
-      );
-      expect(resolveAdminAudioUrl(client, "/tracks/01.m4a", true)).toBe(
-        "/tracks/01.m4a",
-      );
-    });
-
-    it("returns public url from storage when useLocalAudio is false", () => {
-      const client = {
+      const clientWithStorage = {
         storage: {
           from: vi.fn().mockReturnValue({
-            getPublicUrl: vi.fn().mockReturnValue({
-              data: { publicUrl: "https://supabase.co/audio/tracks/01.m4a" },
-            }),
+            getPublicUrl: vi.fn(),
           }),
         },
       };
       expect(
+        resolveAdminAudioUrl(clientWithStorage as never, "tracks/01.m4a"),
+      ).toBe("/audio/tracks/01.m4a");
+      expect(
+        resolveAdminAudioUrl(
+          clientWithStorage as never,
+          "/tracks/01.m4a",
+          true,
+        ),
+      ).toBe("/tracks/01.m4a");
+      expect(clientWithStorage.storage.from).not.toHaveBeenCalled();
+    });
+
+    it("returns public url from storage when useLocalAudio is false", () => {
+      const fromMock = vi.fn().mockReturnValue({
+        getPublicUrl: vi.fn().mockReturnValue({
+          data: { publicUrl: "https://supabase.co/audio/tracks/01.m4a" },
+        }),
+      });
+      const client = {
+        storage: { from: fromMock },
+      };
+      expect(
         resolveAdminAudioUrl(client as never, "tracks/01.m4a", false),
       ).toBe("https://supabase.co/audio/tracks/01.m4a");
+      expect(fromMock).toHaveBeenCalledWith("audio");
     });
   });
 
   it("fetchAdminTracks queries all tracks ordered by index and id", async () => {
     const mockOrder2 = vi.fn().mockResolvedValue({
-      data: [{ id: "track-1", index: 1, is_active: true }],
+      data: [
+        {
+          id: "track-1",
+          index: 1,
+          audio_path: "tracks/1.m4a",
+          is_active: true,
+        },
+      ],
       error: null,
     });
     const mockOrder1 = vi.fn().mockReturnValue({ order: mockOrder2 });
     const mockSelect = vi.fn().mockReturnValue({ order: mockOrder1 });
     const mockClient = {
       from: vi.fn().mockReturnValue({ select: mockSelect }),
+      storage: {
+        from: vi.fn().mockReturnValue({
+          getPublicUrl: vi
+            .fn()
+            .mockReturnValue({ data: { publicUrl: "https://cdn/1.m4a" } }),
+        }),
+      },
     };
 
     const tracks = await fetchAdminTracks(mockClient as never);
     expect(tracks).toHaveLength(1);
+    expect(tracks[0]?.audio_url).toBe("/audio/tracks/1.m4a");
     expect(mockClient.from).toHaveBeenCalledWith("tracks");
     expect(mockOrder1).toHaveBeenCalledWith("index", {
       ascending: true,
@@ -127,6 +180,8 @@ describe("admin lib", () => {
     const tracks = await fetchAdminTracks(mockClient as never);
     expect(tracks).toHaveLength(1);
     expect(tracks[0]?.id).toBe("track-legacy");
+    expect(mockClient.from).toHaveBeenNthCalledWith(1, "tracks");
+    expect(mockClient.from).toHaveBeenNthCalledWith(2, "tracks");
     expect(mockOrderFallback).toHaveBeenCalledWith("id");
   });
 
@@ -162,6 +217,7 @@ describe("admin lib", () => {
       is_active: false,
     });
     expect(result.is_active).toBe(false);
+    expect(mockClient.from).toHaveBeenCalledWith("tracks");
     expect(mockUpdate).toHaveBeenCalledWith({ is_active: false });
     expect(mockEq).toHaveBeenCalledWith("id", "track-1");
   });
@@ -241,10 +297,13 @@ describe("admin lib", () => {
       createAdminTrack(mockClient as never, newTrack),
     ).rejects.toThrow("Failed to create track track-05: Duplicate key");
 
+    expect(mockClient.from).toHaveBeenCalledWith("tracks");
     expect(mockInsert).toHaveBeenCalledWith(
       expect.objectContaining({
         index: 5,
         loop_duration_ms: 40000,
+        is_active: true,
+        sections: [],
       }),
     );
   });
@@ -315,52 +374,72 @@ describe("admin lib", () => {
   });
 
   describe("fetchAdminTrackTransitions", () => {
-    it("fetches and partitions in/out transitions with labels and audio urls", async () => {
+    it("fetches, partitions, and numerically sorts in/out transitions with local audio urls by default", async () => {
       const mockTransitions = [
         {
-          id: "tr-1-9",
+          id: "tr-1-10",
           from_track_id: "track-01",
-          to_track_id: "track-09",
-          audio_path: "transitions/track-01-to-track-09.m4a",
+          to_track_id: "track-10",
+          audio_path: "transitions/track-01-to-track-10.m4a",
           timing: { handleMs: 250, crossfadeMs: 100, glueMs: 7200, landMs: 0 },
         },
         {
-          id: "tr-3-1",
-          from_track_id: "track-03",
+          id: "tr-1-2",
+          from_track_id: "track-01",
+          to_track_id: "track-02",
+          audio_path: "transitions/track-01-to-track-02.m4a",
+          timing: { handleMs: 250, crossfadeMs: 100, glueMs: 7200, landMs: 0 },
+        },
+        {
+          id: "tr-10-1",
+          from_track_id: "track-10",
           to_track_id: "track-01",
-          audio_path: "transitions/track-03-to-track-01.m4a",
+          audio_path: "transitions/track-10-to-track-01.m4a",
+          timing: { handleMs: 250, crossfadeMs: 100, glueMs: 7200, landMs: 0 },
+        },
+        {
+          id: "tr-2-1",
+          from_track_id: "track-02",
+          to_track_id: "track-01",
+          audio_path: "transitions/track-02-to-track-01.m4a",
           timing: { handleMs: 250, crossfadeMs: 100, glueMs: 7200, landMs: 0 },
         },
       ];
 
       const mockTracks = [
         { id: "track-01", index: 1 },
-        { id: "track-03", index: 3 },
-        { id: "track-09", index: 9 },
+        { id: "track-02", index: 2 },
+        { id: "track-10", index: 10 },
       ];
+
+      const orSpy = vi.fn().mockResolvedValue({
+        data: mockTransitions,
+        error: null,
+      });
+      const trackSelectSpy = vi.fn().mockResolvedValue({
+        data: mockTracks,
+        error: null,
+      });
 
       const mockClient = {
         from: vi.fn((table: string) => {
           if (table === "transitions") {
             return {
-              select: vi.fn().mockReturnValue({
-                or: vi.fn().mockResolvedValue({
-                  data: mockTransitions,
-                  error: null,
-                }),
-              }),
+              select: vi.fn().mockReturnValue({ or: orSpy }),
             };
           }
           if (table === "tracks") {
-            return {
-              select: vi.fn().mockResolvedValue({
-                data: mockTracks,
-                error: null,
-              }),
-            };
+            return { select: trackSelectSpy };
           }
           return {};
         }),
+        storage: {
+          from: vi.fn().mockReturnValue({
+            getPublicUrl: vi
+              .fn()
+              .mockReturnValue({ data: { publicUrl: "https://cdn/tr.m4a" } }),
+          }),
+        },
       };
 
       const result = await fetchAdminTrackTransitions(
@@ -368,17 +447,114 @@ describe("admin lib", () => {
         "track-01",
       );
 
-      expect(result.outTransitions).toHaveLength(1);
-      expect(result.outTransitions[0]?.to_label).toBe("09");
+      expect(orSpy).toHaveBeenCalledWith(
+        "from_track_id.eq.track-01,to_track_id.eq.track-01",
+      );
+      expect(trackSelectSpy).toHaveBeenCalledTimes(1);
+      expect(result.outTransitions.map((t) => t.to_label)).toEqual([
+        "02",
+        "10",
+      ]);
       expect(result.outTransitions[0]?.audio_url).toBe(
-        "/audio/transitions/track-01-to-track-09.m4a",
+        "/audio/transitions/track-01-to-track-02.m4a",
       );
-
-      expect(result.inTransitions).toHaveLength(1);
-      expect(result.inTransitions[0]?.from_label).toBe("03");
+      expect(result.inTransitions.map((t) => t.from_label)).toEqual([
+        "02",
+        "10",
+      ]);
       expect(result.inTransitions[0]?.audio_url).toBe(
-        "/audio/transitions/track-03-to-track-01.m4a",
+        "/audio/transitions/track-02-to-track-01.m4a",
       );
+    });
+
+    it("returns empty arrays when transitions data is null and falls back if index column is missing", async () => {
+      const trackSelections: string[] = [];
+      const tracksCalls: string[] = [];
+      let trackQueryCount = 0;
+
+      const mockClient = {
+        from: vi.fn((table: string) => {
+          if (table === "transitions") {
+            return {
+              select: vi.fn().mockReturnValue({
+                or: vi.fn().mockResolvedValue({ data: null, error: null }),
+              }),
+            };
+          }
+          tracksCalls.push(table);
+          return {
+            select: (cols: string) => {
+              trackSelections.push(cols);
+              trackQueryCount += 1;
+              if (trackQueryCount === 1) {
+                return Promise.resolve({
+                  data: null,
+                  error: { message: 'column "index" does not exist' },
+                });
+              }
+              return Promise.resolve({
+                data: [{ id: "track-09" }],
+                error: null,
+              });
+            },
+          };
+        }),
+      };
+
+      const result = await fetchAdminTrackTransitions(
+        mockClient as never,
+        "track-01",
+      );
+      expect(result).toEqual({ outTransitions: [], inTransitions: [] });
+      expect(tracksCalls).toEqual(["tracks", "tracks"]);
+      expect(trackSelections).toEqual(['id, "index"', "id"]);
+    });
+
+    it("falls back cleanly without re-querying tracks when primary track query fails for non-index errors", async () => {
+      const trackSelections: string[] = [];
+      const mockClient = {
+        from: vi.fn((table: string) => {
+          if (table === "transitions") {
+            return {
+              select: vi.fn().mockReturnValue({
+                or: vi.fn().mockResolvedValue({
+                  data: [
+                    {
+                      id: "tr-1-9",
+                      from_track_id: "track-01",
+                      to_track_id: "track-09",
+                      audio_path: "transitions/1-9.m4a",
+                      timing: {
+                        handleMs: 250,
+                        crossfadeMs: 100,
+                        glueMs: 7200,
+                        landMs: 0,
+                      },
+                    },
+                  ],
+                  error: null,
+                }),
+              }),
+            };
+          }
+          return {
+            select: (cols: string) => {
+              trackSelections.push(cols);
+              return Promise.resolve({
+                data: null,
+                error: { message: "permission denied" },
+              });
+            },
+          };
+        }),
+      };
+
+      const result = await fetchAdminTrackTransitions(
+        mockClient as never,
+        "track-01",
+      );
+      expect(trackSelections).toEqual(['id, "index"']);
+      expect(result.outTransitions[0]?.to_label).toBe("track-09");
     });
 
     it("throws error if transitions query fails", async () => {
