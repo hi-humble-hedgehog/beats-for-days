@@ -20,7 +20,6 @@ export function createBeatView(
 ): BeatView {
   return {
     id: track.id,
-    name: track.name,
     audioUrl: resolveTrackAudioUrl(track),
     durationMs: track.duration_ms,
     loopStartMs: track.loop_start_ms,

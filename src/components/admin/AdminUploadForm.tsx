@@ -60,10 +60,8 @@ export function AdminUploadForm({
         <IdentityInputs
           index={upload.index}
           id={upload.id}
-          name={upload.name}
           onIndexChange={upload.setIndex}
           onIdChange={upload.setId}
-          onNameChange={upload.setName}
         />
         <MusicalInputs
           bpm={upload.bpm}

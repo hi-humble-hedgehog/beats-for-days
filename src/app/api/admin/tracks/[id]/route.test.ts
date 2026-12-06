@@ -38,7 +38,6 @@ describe("PATCH /api/admin/tracks/[id]", () => {
   it("updates track metadata successfully", async () => {
     mockUpdateAdminTrack.mockResolvedValueOnce({
       id: "t-1",
-      name: "Updated",
       is_active: false,
     });
     const { PATCH } = await import("./route");

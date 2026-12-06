@@ -102,7 +102,6 @@ describe("AudioEngine", () => {
 
   const trackA: BeatView = {
     id: "track-a",
-    name: "Soul Rhodes",
     audioUrl: "/audio/tracks/a.m4a",
     durationMs: 60000,
     loopStartMs: 10000,
@@ -113,7 +112,6 @@ describe("AudioEngine", () => {
 
   const trackB: BeatView = {
     id: "track-b",
-    name: "Jazz Flute",
     audioUrl: "/audio/tracks/b.m4a",
     durationMs: 65000,
     loopStartMs: 15000,
@@ -131,7 +129,6 @@ describe("AudioEngine", () => {
 
   const trackC: BeatView = {
     id: "track-c",
-    name: "Soul Trumpet",
     audioUrl: "/audio/tracks/c.m4a",
     durationMs: 70000,
     loopStartMs: 12000,

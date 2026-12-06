@@ -35,11 +35,8 @@ export function loadCatalogFromPath(catalogPath: string): {
           : match
             ? Number(match[1])
             : idx + 1;
-      const label = String(trackIndex).padStart(2, "0");
-
       return {
         id: String(t.id),
-        name: label,
         index: trackIndex,
         bpm: Number(t.bpm),
         key: String(t.key),

@@ -3,23 +3,19 @@
 interface IdentityInputsProps {
   index: number;
   id: string;
-  name: string;
   onIndexChange: (v: number) => void;
   onIdChange: (v: string) => void;
-  onNameChange: (v: string) => void;
 }
 
-/** Grouped identifier inputs: track number, internal ID, and public label. */
+/** Grouped identifier inputs: track number and internal ID. */
 export function IdentityInputs({
   index,
   id,
-  name,
   onIndexChange,
   onIdChange,
-  onNameChange,
 }: IdentityInputsProps) {
   return (
-    <div className="gap-4 md:grid-cols-3 grid grid-cols-1">
+    <div className="gap-4 md:grid-cols-2 grid grid-cols-1">
       <div className="gap-1 flex flex-col">
         <label htmlFor="upload-index" className="font-bold text-foreground">
           Track # (Index)
@@ -45,20 +41,6 @@ export function IdentityInputs({
           placeholder="e.g. track-37"
           value={id}
           onChange={(e) => onIdChange(e.target.value)}
-          className="min-h-9 border-foreground/40 bg-background px-3 py-1 font-mono text-foreground focus-visible:ring-primary border focus-visible:ring-2 focus-visible:outline-none"
-        />
-      </div>
-      <div className="gap-1 flex flex-col">
-        <label htmlFor="upload-name" className="font-bold text-foreground">
-          Track Name
-        </label>
-        <input
-          id="upload-name"
-          type="text"
-          required
-          placeholder="e.g. 37"
-          value={name}
-          onChange={(e) => onNameChange(e.target.value)}
           className="min-h-9 border-foreground/40 bg-background px-3 py-1 font-mono text-foreground focus-visible:ring-primary border focus-visible:ring-2 focus-visible:outline-none"
         />
       </div>

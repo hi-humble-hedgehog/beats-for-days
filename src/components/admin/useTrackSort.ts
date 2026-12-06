@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { AdminTrackRecord } from "@/lib/admin";
 
 export type TrackSortField =
-  "status" | "track" | "name" | "bpm" | "loop" | "created_at" | "updated_at";
+  "status" | "track" | "bpm" | "loop" | "created_at" | "updated_at";
 
 export type SortDirection = "asc" | "desc";
 
@@ -12,28 +12,28 @@ export type SortDirection = "asc" | "desc";
  * Formats a track record into a 2-digit track label (e.g. "01", "02").
  */
 export function formatAdminTrackLabel(
-  track: Pick<AdminTrackRecord, "id" | "name" | "index">,
+  track: Pick<AdminTrackRecord, "id" | "index">,
 ): string {
   if (track.index !== undefined && track.index !== null && track.index > 0) {
     return String(track.index).padStart(2, "0");
   }
-  const match = /^(\d+)$/.exec(track.name) ?? /^track-(\d+)$/i.exec(track.id);
+  const match = /^track-(\d+)$/i.exec(track.id) ?? /^(\d+)$/.exec(track.id);
   if (match && match[1]) {
     return String(Number(match[1])).padStart(2, "0");
   }
-  return track.name;
+  return track.id;
 }
 
 /**
  * Derives a numeric ordering value for a track from index or identifier.
  */
 export function getTrackSortNumber(
-  track: Pick<AdminTrackRecord, "id" | "name" | "index">,
+  track: Pick<AdminTrackRecord, "id" | "index">,
 ): number {
   if (track.index !== undefined && track.index !== null && track.index > 0) {
     return track.index;
   }
-  const match = /^(\d+)$/.exec(track.name) ?? /^track-(\d+)$/i.exec(track.id);
+  const match = /^track-(\d+)$/i.exec(track.id) ?? /^(\d+)$/.exec(track.id);
   if (match && match[1]) {
     return Number(match[1]);
   }
@@ -64,7 +64,7 @@ function compareByDate(dateA?: string, dateB?: string): number {
 function compareTrackOrder(a: AdminTrackRecord, b: AdminTrackRecord): number {
   const numA = getTrackSortNumber(a);
   const numB = getTrackSortNumber(b);
-  return numA !== numB ? numA - numB : a.name.localeCompare(b.name);
+  return numA !== numB ? numA - numB : a.id.localeCompare(b.id);
 }
 
 function compareTrackDates(
@@ -91,8 +91,6 @@ function compareTracks(
       return Number(b.is_active) - Number(a.is_active);
     case "track":
       return compareTrackOrder(a, b);
-    case "name":
-      return a.name.localeCompare(b.name);
     case "bpm":
       return a.bpm - b.bpm;
     case "loop":

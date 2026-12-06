@@ -5,7 +5,6 @@ import type { BeatView } from "@/lib/types/beat";
 
 const launchTracks: BeatView[] = catalog.tracks.map((t) => ({
   id: t.id,
-  name: t.name,
   audioUrl: `/audio/tracks/${t.fileName}`,
   durationMs: t.durationMs,
   loopStartMs: t.loopStartMs,
