@@ -89,7 +89,6 @@ function AuditionFeedback({
 
 const EMPTY_TRACK: AdminTrackRecord = {
   id: "",
-  name: "",
   bpm: 90,
   key: "",
   genre: "",

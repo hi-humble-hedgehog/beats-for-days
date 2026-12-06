@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 let mockPlayerState = {
-  current: { id: "0002", name: "Jazz Flute" },
+  current: { id: "0002" },
   isPlaying: true,
   phase: "playing" as const,
   secondsRemaining: 25,
@@ -31,7 +31,7 @@ describe("DebugPanel", () => {
     window.sessionStorage.clear();
     mockPathname = "/beat/0002";
     mockPlayerState = {
-      current: { id: "0002", name: "Jazz Flute" },
+      current: { id: "0002" },
       isPlaying: true,
       phase: "playing" as const,
       secondsRemaining: 25,
@@ -88,7 +88,7 @@ describe("DebugPanel", () => {
       window.sessionStorage.getItem(`${STORAGE_KEYS.DEBUG_PANEL}_open`),
     ).toBe("true");
 
-    expect(screen.getByText("Jazz Flute (0002)")).toBeInTheDocument();
+    expect(screen.getByText("#02 (0002)")).toBeInTheDocument();
     expect(screen.getByText("/beat/0002")).toBeInTheDocument();
     expect(screen.getByText(/Played History \(2\)/)).toBeInTheDocument();
     expect(screen.getByText("0001 → 0002")).toBeInTheDocument();

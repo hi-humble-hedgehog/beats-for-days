@@ -6,7 +6,6 @@ import { AdminAuditionModal } from "./AdminAuditionModal";
 describe("AdminAuditionModal", () => {
   const sampleTrack: AdminTrackRecord = {
     id: "track-01",
-    name: "01",
     index: 1,
     bpm: 92,
     key: "C minor",

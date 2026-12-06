@@ -78,3 +78,13 @@ To recreate an authentic 90s turntable and hardware sampler feel without alterin
    When pausing playback or advancing to the next track, the engine ramps `source.playbackRate` and `gain.gain` down to `0.001` over 750 ms before stopping the node, simulating turntable motor power-down without clicks.
 3. **Skip sequence (power-down, pause gap, direct play):**
    When skipping a track during active playback, `engine.skipToTrack` triggers a motor brake on the playing track, pauses briefly (~800 ms total across brake and silence) while pre-loading the incoming buffer, and starts the new track directly at standard playback speed. Superseded rapid skips are safely cancelled.
+
+## Media Session & OS Controls
+
+`PosterPlayer` connects to `navigator.mediaSession` through `useMediaSession` and `src/lib/player/media-session.ts`.
+
+- **Metadata:** Shows `Beat #XX` (formatted from the beat ID), artist `Rick van Mook`, and album `Beats for Days`.
+- **Playback state:** Reports `"playing"` during playback, `"paused"` after pausing, and `"none"` before the first play or on unmount.
+- **Action handlers:** Binds `play`, `pause`, `stop` (maps to pause), `nexttrack`, and `previoustrack` once on mount and clears them on unmount (including when entering `/admin`).
+- **No seek bar:** Beats loop infinitely, so seek handlers and `setPositionState` are intentionally omitted.
+- **iOS Safari (`navigator.audioSession`):** Sets `navigator.audioSession.type = "playback"` when playback starts (feature-detected and wrapped in `try/catch`) so Web Audio surfaces lock-screen controls on Safari 17+.

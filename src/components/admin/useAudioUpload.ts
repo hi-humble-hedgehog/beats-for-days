@@ -27,7 +27,6 @@ async function extractAudioDuration(file: File): Promise<number | null> {
 interface UploadFields {
   file: File;
   id: string;
-  name: string;
   index: number;
   bpm: number;
   keySig: string;
@@ -41,7 +40,6 @@ function buildUploadFormData(fields: UploadFields): FormData {
   const formData = new FormData();
   formData.append("audio", fields.file);
   formData.append("id", fields.id);
-  formData.append("name", fields.name);
   formData.append("index", String(fields.index));
   formData.append("bpm", String(fields.bpm));
   formData.append("key", fields.keySig);
@@ -78,7 +76,6 @@ function useUploadFormState(suggestedIndex = 1) {
   const [id, setId] = useState(
     `track-${String(suggestedIndex).padStart(2, "0")}`,
   );
-  const [name, setName] = useState(String(suggestedIndex).padStart(2, "0"));
   const [bpm, setBpm] = useState(90);
   const [keySig, setKeySig] = useState("C minor");
   const [genre, setGenre] = useState("Boom Bap");
@@ -91,7 +88,6 @@ function useUploadFormState(suggestedIndex = 1) {
     setIndex(valid);
     const label = String(valid).padStart(2, "0");
     setId(`track-${label}`);
-    setName(label);
   };
 
   const reset = () => {
@@ -106,8 +102,6 @@ function useUploadFormState(suggestedIndex = 1) {
     setIndex: handleIndexChange,
     id,
     setId,
-    name,
-    setName,
     bpm,
     setBpm,
     keySig,
@@ -131,7 +125,6 @@ async function executeUpload(
   const formData = buildUploadFormData({
     file: form.file as File,
     id: form.id,
-    name: form.name,
     index: form.index,
     bpm: form.bpm,
     keySig: form.keySig,
@@ -187,7 +180,7 @@ export function useAudioUpload(
     setStatusMessage("Uploading and registering track...");
 
     try {
-      const trackLabel = form.name;
+      const trackLabel = String(form.index).padStart(2, "0");
       await executeUpload(form, onTrackCreated);
       setStatusMessage(
         `Track #${trackLabel} uploaded and created successfully!`,
@@ -203,7 +196,6 @@ export function useAudioUpload(
   return {
     index: form.index,
     id: form.id,
-    name: form.name,
     bpm: form.bpm,
     keySig: form.keySig,
     genre: form.genre,
@@ -215,7 +207,6 @@ export function useAudioUpload(
     isError,
     setIndex: form.setIndex,
     setId: form.setId,
-    setName: form.setName,
     setBpm: form.setBpm,
     setKeySig: form.setKeySig,
     setGenre: form.setGenre,

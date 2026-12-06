@@ -12,7 +12,6 @@ import {
 const mockTracks: AdminTrackRecord[] = [
   {
     id: "track-b",
-    name: "02",
     index: 2,
     bpm: 95,
     key: "A minor",
@@ -28,7 +27,6 @@ const mockTracks: AdminTrackRecord[] = [
   },
   {
     id: "track-a",
-    name: "01",
     index: 1,
     bpm: 85,
     key: "C minor",
@@ -46,18 +44,10 @@ const mockTracks: AdminTrackRecord[] = [
 
 describe("formatAdminTrackLabel", () => {
   it("formats 2-digit label from index or fallback", () => {
-    expect(
-      formatAdminTrackLabel({ id: "track-01", name: "01", index: 1 }),
-    ).toBe("01");
-    expect(
-      formatAdminTrackLabel({ id: "track-09", name: "09", index: 9 }),
-    ).toBe("09");
-    expect(
-      formatAdminTrackLabel({ id: "track-12", name: "12", index: 12 }),
-    ).toBe("12");
-    expect(formatAdminTrackLabel({ id: "track-03", name: "track-03" })).toBe(
-      "03",
-    );
+    expect(formatAdminTrackLabel({ id: "track-01", index: 1 })).toBe("01");
+    expect(formatAdminTrackLabel({ id: "track-09", index: 9 })).toBe("09");
+    expect(formatAdminTrackLabel({ id: "track-12", index: 12 })).toBe("12");
+    expect(formatAdminTrackLabel({ id: "track-03" })).toBe("03");
   });
 });
 
@@ -75,14 +65,6 @@ describe("formatAdminDate", () => {
 });
 
 describe("sortTracks", () => {
-  it("sorts by name ascending and descending", () => {
-    const asc = sortTracks(mockTracks, "name", "asc");
-    expect(asc[0]?.id).toBe("track-a");
-
-    const desc = sortTracks(mockTracks, "name", "desc");
-    expect(desc[0]?.id).toBe("track-b");
-  });
-
   it("sorts by status (active first on asc, inactive first on desc)", () => {
     const asc = sortTracks(mockTracks, "status", "asc");
     expect(asc[0]?.is_active).toBe(true);

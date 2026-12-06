@@ -103,7 +103,6 @@ describe("seedDatabase, seedTrack, seedTransition", () => {
 
     const testTrack = {
       id: "track-test",
-      name: "Test Track",
       bpm: 90,
       key: "C minor",
       genre: "Boom Bap",

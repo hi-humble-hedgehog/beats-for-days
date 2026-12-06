@@ -10,7 +10,6 @@ const sampleGeometry = computeGeometry(1280, 800, 1);
 
 const sampleBeat: BeatView = {
   id: "0003",
-  name: "Soul Rhodes",
   audioUrl: "http://storage/3.m4a",
   durationMs: 60000,
   loopStartMs: 10000,
@@ -105,7 +104,6 @@ describe("BeatNumber", () => {
         value={{
           current: {
             id: "0001",
-            name: "Soul Rhodes",
             audioUrl: "http://storage/1.m4a",
             durationMs: 60000,
             loopStartMs: 10000,

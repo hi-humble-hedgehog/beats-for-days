@@ -22,7 +22,6 @@ describe("buildBeatViews", () => {
   const sampleTracks: TrackRow[] = [
     {
       id: "track-a",
-      name: "Soul Rhodes & Piano",
       bpm: 86,
       duration_ms: 61395,
       loop_start_ms: 8372,
@@ -31,7 +30,6 @@ describe("buildBeatViews", () => {
     },
     {
       id: "track-b",
-      name: "Jazz Flute & Vibraphone",
       bpm: 86,
       duration_ms: 66976,
       loop_start_ms: 16743,
@@ -67,7 +65,6 @@ describe("buildBeatViews", () => {
     expect(views).toHaveLength(2);
     expect(views[0]).toEqual({
       id: "track-a",
-      name: "Soul Rhodes & Piano",
       audioUrl: "http://storage.local/tracks/a.m4a",
       durationMs: 61395,
       loopStartMs: 8372,
@@ -85,7 +82,6 @@ describe("buildBeatViews", () => {
 
     expect(views[1]).toEqual({
       id: "track-b",
-      name: "Jazz Flute & Vibraphone",
       audioUrl: "http://storage.local/tracks/b.m4a",
       durationMs: 66976,
       loopStartMs: 16743,
@@ -130,7 +126,6 @@ describe("buildBeatViews", () => {
       ...sampleTracks,
       {
         id: "track-c",
-        name: "Disabled Beat",
         bpm: 90,
         duration_ms: 60000,
         loop_start_ms: 5000,
@@ -168,16 +163,10 @@ describe("buildBeatViews", () => {
 
 describe("deriveTrackLabel", () => {
   it("derives 2-digit label from index or fallback", () => {
-    expect(deriveTrackLabel({ id: "track-01", name: "01", index: 1 })).toBe(
-      "01",
-    );
-    expect(deriveTrackLabel({ id: "track-09", name: "09", index: 9 })).toBe(
-      "09",
-    );
-    expect(deriveTrackLabel({ id: "track-12", name: "12", index: 12 })).toBe(
-      "12",
-    );
-    expect(deriveTrackLabel({ id: "track-03", name: "track-03" })).toBe("03");
+    expect(deriveTrackLabel({ id: "track-01", index: 1 })).toBe("01");
+    expect(deriveTrackLabel({ id: "track-09", index: 9 })).toBe("09");
+    expect(deriveTrackLabel({ id: "track-12", index: 12 })).toBe("12");
+    expect(deriveTrackLabel({ id: "track-03" })).toBe("03");
   });
 });
 
@@ -202,7 +191,6 @@ describe("fetchBeatViews", () => {
             data: [
               {
                 id: "track-1",
-                name: "01",
                 index: 1,
                 bpm: 88,
                 duration_ms: 60000,
@@ -258,11 +246,10 @@ describe("fetchBeatViews", () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const views = await fetchBeatViews(mockClient as any, false);
     expect(mockClient.tablesQueried).toEqual(["tracks", "transitions"]);
-    expect(mockClient.ordersRequested).toEqual(["index", "name"]);
+    expect(mockClient.ordersRequested).toEqual(["index", "id"]);
     expect(views).toEqual([
       {
         id: "track-1",
-        name: "01",
         index: 1,
         bpm: 88,
         durationMs: 60000,
@@ -302,7 +289,6 @@ describe("fetchBeatViews", () => {
                 data: [
                   {
                     id: "track-1",
-                    name: "01",
                     bpm: 88,
                     duration_ms: 60000,
                     loop_start_ms: 10000,
@@ -354,7 +340,6 @@ describe("fetchBeatViews", () => {
                 data: [
                   {
                     id: "track-1",
-                    name: "01",
                     bpm: 88,
                     duration_ms: 60000,
                     loop_start_ms: 10000,
@@ -446,7 +431,6 @@ describe("fetchBeatViews", () => {
 describe("fetchBeatViewById", () => {
   const trackRow: TrackRow = {
     id: "0001",
-    name: "01",
     bpm: 85,
     duration_ms: 60000,
     loop_start_ms: 0,
@@ -505,7 +489,6 @@ describe("fetchBeatViewById", () => {
     const beat = await fetchBeatViewById("0001", client, true);
     expect(beat).toEqual({
       id: "0001",
-      name: "01",
       index: 1,
       audioUrl: "/audio/1.m4a",
       durationMs: 60000,

@@ -23,7 +23,6 @@ function TestComponent(props: UrlSyncOptions) {
 describe("useUrlSync", () => {
   const beatOne: BeatView = {
     id: "01",
-    name: "01",
     audioUrl: "http://storage/1.m4a",
     durationMs: 60000,
     loopStartMs: 0,
@@ -34,7 +33,6 @@ describe("useUrlSync", () => {
 
   const beatTwo: BeatView = {
     id: "02",
-    name: "02",
     audioUrl: "http://storage/2.m4a",
     durationMs: 60000,
     loopStartMs: 0,

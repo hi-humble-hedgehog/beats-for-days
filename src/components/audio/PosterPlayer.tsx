@@ -17,6 +17,7 @@ import { PosterContext } from "./PosterContext";
 import type { PosterInfoSection } from "./PosterInfoSlot";
 import { BeatNumber } from "./BeatNumber";
 import { TransportControls } from "./TransportControls";
+import { useMediaSession } from "./useMediaSession";
 import { useStartPlayback } from "./useStartPlayback";
 import styles from "./PosterPlayer.module.css";
 
@@ -165,6 +166,52 @@ function resolvePosterBeatId(
   );
 }
 
+function usePosterControls(opts: {
+  player: AudioPlayerState;
+  startOnPlay: boolean;
+  startPlayback: () => void;
+}) {
+  const { player, startOnPlay, startPlayback } = opts;
+  const togglePlayback = () => {
+    if (startOnPlay && !player.isPlaying) {
+      startPlayback();
+      return;
+    }
+    player.togglePlay();
+  };
+  const handleNext = () =>
+    player.skip ? player.skip() : player.advanceTrack("skip");
+  const handlePrevious = () => player.previous?.();
+
+  usePosterShortcuts({
+    onToggle: togglePlayback,
+    onNext: handleNext,
+    onPrevious: handlePrevious,
+  });
+
+  useMediaSession({
+    beat: player.current,
+    isPlaying: player.isPlaying,
+    hasPausedBeat: Boolean(player.hasPausedBeat),
+    onPlay: () => {
+      if (startOnPlay) {
+        startPlayback();
+        return;
+      }
+      if (player.play) player.play();
+      else if (!player.isPlaying) player.togglePlay();
+    },
+    onPause: () => {
+      if (player.pause) player.pause();
+      else if (player.isPlaying) player.togglePlay();
+    },
+    onNext: handleNext,
+    onPrevious: handlePrevious,
+  });
+
+  return togglePlayback;
+}
+
 /**
  * Full-screen Tonhalle poster player shell shared by `/`, `/beat/[slug]`, `/about`, and `/privacy`.
  */
@@ -195,18 +242,10 @@ export function PosterPlayer({
   );
   const [showGrid, setShowGrid] = useState(false);
   const number = formatBeatNumber(beatId);
-  const togglePlayback = () => {
-    if (startOnPlay && !player.isPlaying) {
-      startPlayback();
-      return;
-    }
-    player.togglePlay();
-  };
-
-  usePosterShortcuts({
-    onToggle: togglePlayback,
-    onNext: () => (player.skip ? player.skip() : player.advanceTrack("skip")),
-    onPrevious: () => player.previous?.(),
+  const togglePlayback = usePosterControls({
+    player,
+    startOnPlay,
+    startPlayback,
   });
 
   return (

@@ -15,7 +15,6 @@ describe("admin lib", () => {
     it("validates createTrackSchema correctly", () => {
       const valid = createTrackSchema.safeParse({
         id: "track-01",
-        name: "01",
         index: 1,
         bpm: 90,
         key: "C minor",
@@ -28,7 +27,6 @@ describe("admin lib", () => {
 
       const invalidId = createTrackSchema.safeParse({
         id: "invalid id with spaces!",
-        name: "01",
         bpm: 90,
         key: "C minor",
         genre: "Boom Bap",
@@ -43,7 +41,7 @@ describe("admin lib", () => {
       const valid = updateTrackSchema.safeParse({
         bpm: 95,
         is_active: false,
-        name: "Updated",
+        index: 2,
       });
       expect(valid.success).toBe(true);
     });
@@ -82,9 +80,9 @@ describe("admin lib", () => {
     });
   });
 
-  it("fetchAdminTracks queries all tracks ordered by index and name", async () => {
+  it("fetchAdminTracks queries all tracks ordered by index and id", async () => {
     const mockOrder2 = vi.fn().mockResolvedValue({
-      data: [{ id: "track-1", name: "01", index: 1, is_active: true }],
+      data: [{ id: "track-1", index: 1, is_active: true }],
       error: null,
     });
     const mockOrder1 = vi.fn().mockReturnValue({ order: mockOrder2 });
@@ -100,7 +98,7 @@ describe("admin lib", () => {
       ascending: true,
       nullsFirst: false,
     });
-    expect(mockOrder2).toHaveBeenCalledWith("name");
+    expect(mockOrder2).toHaveBeenCalledWith("id");
   });
 
   it("fetchAdminTracks falls back to legacy columns if updated_at or index is missing", async () => {
@@ -113,7 +111,7 @@ describe("admin lib", () => {
       .mockReturnValue({ order: mockOrderPrimary2 });
 
     const mockOrderFallback = vi.fn().mockResolvedValue({
-      data: [{ id: "track-legacy", name: "Legacy Track", is_active: true }],
+      data: [{ id: "track-legacy", is_active: true }],
       error: null,
     });
 
@@ -129,7 +127,7 @@ describe("admin lib", () => {
     const tracks = await fetchAdminTracks(mockClient as never);
     expect(tracks).toHaveLength(1);
     expect(tracks[0]?.id).toBe("track-legacy");
-    expect(mockOrderFallback).toHaveBeenCalledWith("name");
+    expect(mockOrderFallback).toHaveBeenCalledWith("id");
   });
 
   it("fetchAdminTracks throws if query returns error", async () => {
@@ -168,9 +166,9 @@ describe("admin lib", () => {
     expect(mockEq).toHaveBeenCalledWith("id", "track-1");
   });
 
-  it("updateAdminTrack recomputes loop_duration_ms and formats index name", async () => {
+  it("updateAdminTrack recomputes loop_duration_ms when loop points change", async () => {
     const mockSingle = vi.fn().mockResolvedValue({
-      data: { id: "track-1", name: "05", loop_duration_ms: 40000 },
+      data: { id: "track-1", index: 5, loop_duration_ms: 40000 },
       error: null,
     });
     const mockSelect = vi.fn().mockReturnValue({ single: mockSingle });
@@ -188,7 +186,6 @@ describe("admin lib", () => {
 
     expect(mockUpdate).toHaveBeenCalledWith({
       index: 5,
-      name: "05",
       loop_start_ms: 10000,
       loop_end_ms: 50000,
       loop_duration_ms: 40000,
@@ -215,10 +212,9 @@ describe("admin lib", () => {
     ).rejects.toThrow("Failed to update track track-1: Update failed");
   });
 
-  it("createAdminTrack formats name from index and throws on insert error", async () => {
+  it("createAdminTrack computes loop_duration_ms and throws on insert error", async () => {
     const newTrack = {
       id: "track-05",
-      name: "",
       index: 5,
       bpm: 90,
       key: "C minor",
@@ -247,7 +243,7 @@ describe("admin lib", () => {
 
     expect(mockInsert).toHaveBeenCalledWith(
       expect.objectContaining({
-        name: "05",
+        index: 5,
         loop_duration_ms: 40000,
       }),
     );
@@ -256,7 +252,6 @@ describe("admin lib", () => {
   it("createAdminTrack inserts new track row", async () => {
     const newTrack = {
       id: "track-new",
-      name: "New Track",
       bpm: 90,
       key: "C minor",
       genre: "Boom Bap",
@@ -283,7 +278,6 @@ describe("admin lib", () => {
     expect(mockInsert).toHaveBeenCalledWith(
       expect.objectContaining({
         id: "track-new",
-        name: "New Track",
         is_active: true,
       }),
     );
@@ -340,9 +334,9 @@ describe("admin lib", () => {
       ];
 
       const mockTracks = [
-        { id: "track-01", name: "01", index: 1 },
-        { id: "track-03", name: "03", index: 3 },
-        { id: "track-09", name: "09", index: 9 },
+        { id: "track-01", index: 1 },
+        { id: "track-03", index: 3 },
+        { id: "track-09", index: 9 },
       ];
 
       const mockClient = {

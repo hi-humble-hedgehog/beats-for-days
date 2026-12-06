@@ -6,7 +6,6 @@ import type { AdminTrackRecord } from "@/lib/admin";
 const sampleTracks: AdminTrackRecord[] = [
   {
     id: "track-1",
-    name: "01",
     index: 1,
     bpm: 88,
     key: "C minor",
@@ -22,7 +21,6 @@ const sampleTracks: AdminTrackRecord[] = [
   },
   {
     id: "track-2",
-    name: "02",
     index: 2,
     bpm: 92,
     key: "F minor",

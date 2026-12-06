@@ -8,12 +8,10 @@ import {
   resolveForwardBeatId,
   resolvePreviousAction,
   resolveRouteIntent,
-  selectBeatDisplayInfo,
 } from "./decisions";
 
 const sampleBeat: BeatView = {
   id: "0002",
-  name: "Jazz Flute",
   audioUrl: "/audio/2.m4a",
   durationMs: 60000,
   loopStartMs: 10000,
@@ -124,60 +122,6 @@ describe("planAdvance", () => {
     ).toEqual({
       kind: "commit",
       beat: sampleBeat,
-    });
-  });
-});
-
-describe("selectBeatDisplayInfo", () => {
-  it("returns the current beat name and id when slug matches current beat", () => {
-    expect(
-      selectBeatDisplayInfo({
-        slug: "0002",
-        current: sampleBeat,
-      }),
-    ).toEqual({
-      slug: "0002",
-      beatName: "Jazz Flute",
-      trackId: "0002",
-    });
-  });
-
-  it("uses current beat when slug is the fallback dash", () => {
-    expect(
-      selectBeatDisplayInfo({
-        slug: "—",
-        current: sampleBeat,
-      }),
-    ).toEqual({
-      slug: "—",
-      beatName: "Jazz Flute",
-      trackId: "0002",
-    });
-  });
-
-  it("returns undefined beatName and fallback dash when both slug and current are absent", () => {
-    expect(
-      selectBeatDisplayInfo({
-        slug: "—",
-        current: null,
-      }),
-    ).toEqual({
-      slug: "—",
-      beatName: undefined,
-      trackId: "—",
-    });
-  });
-
-  it("shows loading state for target slug when current beat has not caught up", () => {
-    expect(
-      selectBeatDisplayInfo({
-        slug: "0003",
-        current: sampleBeat,
-      }),
-    ).toEqual({
-      slug: "0003",
-      beatName: undefined,
-      trackId: "0003",
     });
   });
 });
@@ -354,7 +298,6 @@ describe("resolveStartBeat", () => {
     const nextBeat: BeatView = {
       ...sampleBeat,
       id: "0003",
-      name: "Soul Trumpet",
     };
     const fetchNextBeat = vi.fn().mockResolvedValue({ beat: nextBeat });
     const commitBeat = vi.fn();
