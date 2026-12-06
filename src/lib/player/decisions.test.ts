@@ -3,11 +3,15 @@ import type { BeatView, TransitionView } from "@/lib/types/beat";
 import {
   advancePlayedHistory,
   buildForwardResolution,
+  createInitialPlayerUiState,
   historyAfterPrevious,
   planAdvance,
+  playerReducer,
   resolveForwardBeatId,
   resolvePreviousAction,
   resolveRouteIntent,
+  resolveStartBeat,
+  shouldResolveStartOnPlay,
 } from "./decisions";
 
 const sampleBeat: BeatView = {
@@ -126,8 +130,6 @@ describe("planAdvance", () => {
   });
 });
 
-import { createInitialPlayerUiState, playerReducer } from "./decisions";
-
 describe("playerReducer", () => {
   it("creates initial UI state for a given pathname", () => {
     expect(createInitialPlayerUiState("/beat/0001")).toEqual({
@@ -198,8 +200,6 @@ describe("playerReducer", () => {
     expect(errored.error).toBe("Network error");
   });
 });
-
-import { resolveStartBeat, shouldResolveStartOnPlay } from "./decisions";
 
 describe("playerReducer notFound and hasPausedBeat", () => {
   it("tracks hasPausedBeat once playback starts and keeps it true after pausing", () => {
